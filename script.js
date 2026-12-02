@@ -1,192 +1,15 @@
-const editableIds = [
-    'top-marquee', 'window-title', 'site-title', 'site-subtitle',
-    'track-title', 'track-artist',
-    'profile-name', 'profile-pronouns', 'status-sign', 'status-subgenre',
-    'status-mood', 'profile-bio',
-    'socials-intro', 'social-spotify', 'social-insta', 'social-discord',
-    'footer-made-by'
-];
-
-const defaultDiary = [
-    {
-        id: 1,
-        date: "02/12/2026 • 02:44 AM",
-        mood: "🥀 Melancólico",
-        text: "Passei a madrugada ouvindo Malice Mizer e reorganizando meu santuário pessoal."
-    }
-];
-
-const defaultGuestbook = [
-    {
-        id: 101,
-        name: "Mana_Sama_Fan99",
-        icon: "🥀",
-        date: "01/12/2026",
-        msg: "Que layout maravilhoso!! A estética Visual Kei ficou perfeita ✝"
-    }
-];
-
-const defaultPosters = {
-    jogos: [
-        { title: "Castlevania: SotN", img: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=400&q=80" },
-        { title: "Bloodborne", img: "https://images.unsplash.com/photo-1612287233002-b1d3ba70c55f?auto=format&fit=crop&w=400&q=80" },
-        { title: "Final Fantasy VIII", img: "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=400&q=80" },
-        { title: "Silent Hill 2", img: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=400&q=80" }
-    ],
-    animes: [
-        { title: "Nana", img: "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=400&q=80" },
-        { title: "Vampire Hunter D", img: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=400&q=80" },
-        { title: "Rozen Maiden", img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80" },
-        { title: "Angel Sanctuary", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=400&q=80" }
-    ],
-    series: [
-        { title: "Twin Peaks", img: "https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&w=400&q=80" },
-        { title: "Penny Dreadful", img: "https://images.unsplash.com/photo-1514539079130-25950c84af65?auto=format&fit=crop&w=400&q=80" },
-        { title: "The X-Files", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=400&q=80" },
-        { title: "Interview with Vampire", img: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=400&q=80" }
-    ],
-    mangas: [
-        { title: "Paradise Kiss", img: "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?auto=format&fit=crop&w=400&q=80" },
-        { title: "Berserk", img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80" },
-        { title: "Junji Ito Collection", img: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=400&q=80" },
-        { title: "Uzumaki", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=400&q=80" }
-    ],
-    filmes: [
-        { title: "Dracula de Bram Stoker", img: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=400&q=80" },
-        { title: "The Crow", img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80" },
-        { title: "Interview with Vampire", img: "https://images.unsplash.com/photo-1514539079130-25950c84af65?auto=format&fit=crop&w=400&q=80" },
-        { title: "Edward Scissorhands", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=400&q=80" }
-    ],
-    musicas: [
-        { title: "Malice Mizer - Merveilles", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=80" },
-        { title: "Buck-Tick", img: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=400&q=80" },
-        { title: "Dir en Grey", img: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=400&q=80" },
-        { title: "Versailles", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=80" }
-    ],
-    manhwas: [
-        { title: "The Remarried Empress", img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80" },
-        { title: "Solo Leveling", img: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=400&q=80" },
-        { title: "Omniscient Reader", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=400&q=80" },
-        { title: "Villains Are Destined", img: "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?auto=format&fit=crop&w=400&q=80" }
-    ],
-    doramas: [
-        { title: "Hotel Del Luna", img: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=400&q=80" },
-        { title: "The King", img: "https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&w=400&q=80" },
-        { title: "Goblin", img: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=400&q=80" },
-        { title: "Flower of Evil", img: "https://images.unsplash.com/photo-1514539079130-25950c84af65?auto=format&fit=crop&w=400&q=80" }
-    ],
-    kpop: [
-        { title: "Dreamcatcher", img: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=400&q=80" },
-        { title: "VIXX", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=80" },
-        { title: "Sunmi", img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80" },
-        { title: "Taemin", img: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=400&q=80" }
-    ],
-    desenhos: [
-        { title: "Over Garden Wall", img: "https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&w=400&q=80" },
-        { title: "Batman: TAS", img: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=400&q=80" },
-        { title: "Corpse Bride", img: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=400&q=80" },
-        { title: "The Grim Adventures", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=400&q=80" }
-    ]
-};
-
-let activeCategory = 'jogos';
-let isEditMode = false;
-let currentImageTarget = 'avatar';
-
-function getStoredPosters() {
-    const saved = localStorage.getItem('vkei_posters');
-    return saved ? JSON.parse(saved) : defaultPosters;
-}
-
-function openCategoryPosters(category) {
-    activeCategory = category;
-    const allPosters = getStoredPosters();
-    const categoryData = allPosters[category] || [];
-    
-    const titleEl = document.getElementById('posters-category-title');
-    if (titleEl) titleEl.textContent = `✝ POSTERS: ${category.toUpperCase()} ✝`;
-    
-    const grid = document.getElementById('posters-grid');
-    if (!grid) return;
-
-    grid.innerHTML = categoryData.map((item, index) => `
-        <div class="bg-black/90 border-2 border-[var(--border-metallic)] rounded-lg p-2.5 shadow-md flex flex-col items-center group relative">
-            <div class="relative w-full h-40 sm:h-48 overflow-hidden rounded border border-zinc-700 mb-2">
-                <img src="${item.img}" onerror="this.src='https://placehold.co/300x400/000000/ffffff?text=${encodeURIComponent(item.title)}'" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            </div>
-            <span class="font-typewriter text-xs text-center font-bold text-[var(--text-main)] truncate w-full">${escapeHtml(item.title)}</span>
-            <button onclick="deletePoster('${category}', ${index})" class="absolute top-1 right-1 bg-red-950 border border-red-500 text-red-200 text-xs w-5 h-5 rounded-full hidden group-hover:flex items-center justify-center" title="Remover">×</button>
-        </div>
-    `).join('');
-}
-
-function addCustomPosterPrompt() {
-    document.getElementById('new-poster-title').value = '';
-    document.getElementById('new-poster-url').value = '';
-    document.getElementById('poster-modal').classList.remove('hidden');
-}
-
-function closePosterModal() {
-    document.getElementById('poster-modal').classList.add('hidden');
-}
-
-function saveNewPoster() {
-    const title = document.getElementById('new-poster-title').value.trim();
-    const url = document.getElementById('new-poster-url').value.trim();
-    if (!title || !url) return;
-
-    const allPosters = getStoredPosters();
-    if (!allPosters[activeCategory]) {
-        allPosters[activeCategory] = [];
-    }
-    allPosters[activeCategory].unshift({ title: title, img: url });
-    localStorage.setItem('vkei_posters', JSON.stringify(allPosters));
-    
-    closePosterModal();
-    openCategoryPosters(activeCategory);
-    showToast("Novo poster adicionado! 🥀");
-}
-
-function deletePoster(category, index) {
-    const allPosters = getStoredPosters();
-    if (allPosters[category]) {
-        allPosters[category].splice(index, 1);
-        localStorage.setItem('vkei_posters', JSON.stringify(allPosters));
-        openCategoryPosters(category);
-        showToast("Poster removido.");
-    }
-}
-
-function switchPortalTab(tabName) {
-    document.querySelectorAll('.portal-tab-content').forEach(el => el.classList.add('hidden'));
-    document.querySelectorAll('.portal-tab-btn').forEach(btn => btn.classList.remove('active-tab'));
-
-    const targetContent = document.getElementById('portal-tab-' + tabName);
-    const targetBtn = document.getElementById('tab-btn-' + tabName);
-
-    if (targetContent) targetContent.classList.remove('hidden');
-    if (targetBtn) targetBtn.classList.add('active-tab');
-}
-
-function showToast(msg) {
-    const toast = document.getElementById('toast-notification');
-    const toastMsg = document.getElementById('toast-message');
-    if (!toast || !toastMsg) return;
-    toastMsg.textContent = msg;
-    toast.classList.remove('hidden');
-    clearTimeout(window.toastTimeout);
-    window.toastTimeout = setTimeout(() => {
-        toast.classList.add('hidden');
-    }, 3200);
-}
-
-function setTheme(themeName) {
-    document.documentElement.setAttribute('data-theme', themeName);
-    localStorage.setItem('vkei_theme', themeName);
-    showToast("Estética alterada!");
-}
-
+// ... existing code ...
 function toggleEditMode() {
+    if (!isEditMode) {
+        // Solicita senha para o dono
+        const senha = prompt("✝ Digite a senha secreta do dono para ativar o Modo Edição:");
+        if (senha === null) return;
+        if (senha !== "ilovegamora") { // Senha padrão (você pode alterar aqui se quiser)
+            showToast("❌ Senha incorreta! Acesso negado.");
+            return;
+        }
+    }
+
     isEditMode = !isEditMode;
     const btnText = document.getElementById('edit-btn-text');
     if (isEditMode) {
@@ -196,7 +19,7 @@ function toggleEditMode() {
             const el = document.getElementById(id);
             if (el) el.setAttribute('contenteditable', 'true');
         });
-        showToast("Modo Edição ativado!");
+        showToast("Modo Edição ativado, Dono ✝");
     } else {
         document.body.classList.remove('editing-active');
         if (btnText) btnText.textContent = "Modo Edição: OFF";
@@ -214,6 +37,10 @@ function toggleEditMode() {
 }
 
 function changeAvatarPrompt() {
+    if (!isEditMode) {
+        showToast("⚠️ Ative o Modo Edição primeiro!");
+        return;
+    }
     currentImageTarget = 'avatar';
     document.getElementById('image-modal-title').textContent = '✝ ALTERAR RETRATO ✝';
     document.getElementById('avatar-url-input').value = document.getElementById('profile-avatar').src;
@@ -221,6 +48,10 @@ function changeAvatarPrompt() {
 }
 
 function changeAlbumCoverPrompt() {
+    if (!isEditMode) {
+        showToast("⚠️ Ative o Modo Edição primeiro!");
+        return;
+    }
     currentImageTarget = 'album';
     document.getElementById('image-modal-title').textContent = '🥀 ALTERAR CAPA DO ÁLBUM 🥀';
     document.getElementById('avatar-url-input').value = document.getElementById('spotify-album-cover').src;
@@ -248,6 +79,11 @@ function saveAvatarUrl() {
 }
 
 function resetAllData() {
+    const senha = prompt("Digite a senha para resetar tudo:");
+    if (senha !== "666") {
+        showToast("Senha incorreta.");
+        return;
+    }
     localStorage.clear();
     location.reload();
 }
@@ -307,6 +143,10 @@ function renderDiary() {
 
 function addDiaryEntry(e) {
     e.preventDefault();
+    if (!isEditMode) {
+        showToast("⚠️ Apenas o dono pode escrever no diário. Ative o Modo Edição.");
+        return;
+    }
     const mood = document.getElementById('diary-mood-input').value.trim();
     const text = document.getElementById('diary-text-input').value.trim();
     if (!mood || !text) return;
@@ -364,40 +204,77 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
-const playlist = [
+const defaultPlaylist = [
     {
         title: "01. Au Revoir ~Larmes de Rose~",
         artist: "Malice Mizer • Merveilles",
-        tempo: 115,
-        notes: ["D4", "F4", "A4", "D5", "C#5", "A4", "F4", "E4", "G4", "Bb4", "D5", "A4", "G4", "F4", "E4", "C#4"]
+        src: ""
     },
     {
         title: "02. Dress (Bloody Trinity Mix)",
         artist: "Buck-Tick • Darker Than Darkness",
-        tempo: 130,
-        notes: ["A3", "C4", "E4", "A4", "G#4", "E4", "B3", "D4", "F4", "B4", "A4", "F4", "E4", "G#4", "B4", "E5"]
+        src: ""
     }
 ];
 
+function getStoredPlaylist() {
+    const saved = localStorage.getItem('vkei_mp3_playlist');
+    return saved ? JSON.parse(saved) : defaultPlaylist;
+}
+
+let playlist = getStoredPlaylist();
 let currentTrackIdx = 0;
 let isPlaying = false;
+let audioElement = null;
 let synth = null;
 let loopSeq = null;
 let eqInterval = null;
 
 function updateTrackDisplay() {
     const track = playlist[currentTrackIdx];
+    if (!track) return;
     document.getElementById('track-title').textContent = track.title;
-    document.getElementById('track-artist').textContent = track.artist;
+    document.getElementById('track-artist').textContent = track.artist || "Áudio MP3";
 }
 
-async function togglePlayMusic() {
+function togglePlayMusic() {
     if (isPlaying) {
         stopMusic();
         return;
     }
+    
+    const track = playlist[currentTrackIdx];
+    if (!track) return;
+
+    if (!audioElement) {
+        audioElement = new Audio();
+        audioElement.addEventListener('ended', nextTrack);
+    }
+
+    if (track.src) {
+        audioElement.src = track.src;
+        audioElement.play().then(() => {
+            isPlaying = true;
+            updatePlayUI();
+        }).catch(err => {
+            console.error(err);
+            startSynthFallback();
+        });
+    } else {
+        startSynthFallback();
+    }
+}
+
+function updatePlayUI() {
+    document.getElementById('player-status').textContent = "PLAYING ▶";
+    document.getElementById('play-pause-btn').innerHTML = '<i class="fa-solid fa-pause"></i> PAUSE';
+    document.getElementById('spotify-album-cover').classList.add('spinning-disc', 'rounded-full');
+    startVisualizer();
+}
+
+function startSynthFallback() {
     try {
-        await Tone.start();
+        Tone.start();
         if (!synth) {
             synth = new Tone.PolySynth(Tone.Synth, {
                 oscillator: { type: "sawtooth" },
@@ -405,51 +282,45 @@ async function togglePlayMusic() {
             }).toDestination();
             synth.volume.value = -12;
         }
-        startTrackSequence();
+        if (loopSeq) loopSeq.dispose();
+        Tone.Transport.bpm.value = 115;
+        let step = 0;
+        const notes = ["D4", "F4", "A4", "D5", "C#5", "A4", "F4", "E4"];
+        loopSeq = new Tone.Loop(time => {
+            synth.triggerAttackRelease(notes[step % notes.length], "8n", time);
+            step++;
+        }, "8n").start(0);
+
+        Tone.Transport.start();
+        isPlaying = true;
+        updatePlayUI();
     } catch (err) {
         console.error(err);
     }
 }
 
-function startTrackSequence() {
-    if (loopSeq) loopSeq.dispose();
-    const track = playlist[currentTrackIdx];
-    Tone.Transport.bpm.value = track.tempo;
-
-    let step = 0;
-    loopSeq = new Tone.Loop(time => {
-        const note = track.notes[step % track.notes.length];
-        synth.triggerAttackRelease(note, "8n", time);
-        step++;
-    }, "8n").start(0);
-
-    Tone.Transport.start();
-    isPlaying = true;
-    document.getElementById('player-status').textContent = "PLAYING ▶";
-    document.getElementById('play-pause-btn').innerHTML = '<i class="fa-solid fa-pause"></i> PAUSE';
-    document.getElementById('spotify-album-cover').classList.add('spinning-disc', 'rounded-full');
-    startVisualizer();
-}
-
 function stopMusic() {
+    if (audioElement) audioElement.pause();
     if (Tone.Transport.state === "started") Tone.Transport.stop();
     isPlaying = false;
     document.getElementById('player-status').textContent = "STOPPED ■";
-    document.getElementById('play-pause-btn').innerHTML = '<i class="fa-solid fa-play"></i> PLAY SYNTH';
+    document.getElementById('play-pause-btn').innerHTML = '<i class="fa-solid fa-play"></i> PLAY';
     document.getElementById('spotify-album-cover').classList.remove('spinning-disc', 'rounded-full');
     stopVisualizer();
 }
 
 function nextTrack() {
+    stopMusic();
     currentTrackIdx = (currentTrackIdx + 1) % playlist.length;
     updateTrackDisplay();
-    if (isPlaying) startTrackSequence();
+    togglePlayMusic();
 }
 
 function prevTrack() {
+    stopMusic();
     currentTrackIdx = (currentTrackIdx - 1 + playlist.length) % playlist.length;
     updateTrackDisplay();
-    if (isPlaying) startTrackSequence();
+    togglePlayMusic();
 }
 
 function startVisualizer() {
@@ -574,4 +445,6 @@ function animateEffects() {
 window.onload = function() {
     loadSavedData();
     animateEffects();
+    updateTrackDisplay();
 };
+```eof
