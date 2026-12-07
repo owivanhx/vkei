@@ -1,403 +1,422 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="crimson">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>✝ Santuário Nocturne ✝ | Visual Kei & Decadência</title>
+    <title>ㅤׂ     𓈒        scar       </title>
     <link rel="icon" type="image/x-icon" href="cat.png">
-    
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts: Tipografias Góticas, Dramáticas e Retrô Y2K -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=UnifrakturMaguntia&family=VT323&display=swap" rel="stylesheet">
-    
-    <!-- Font Awesome para ícones ornamentais -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Tone.js para sintetizador retrô do player de música -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-
-    <!-- Estilos Personalizados -->
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="min-h-screen relative selection:bg-red-800 selection:text-white">
+<body class="min-h-screen text-[var(--text-main)] relative overflow-x-hidden selection:bg-red-900 selection:text-white pb-12">
 
-    <canvas id="particle-canvas"></canvas>
+    <!-- Canvas para Pétalas & Rastro Y2K -->
+    <canvas id="particle-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
-    <!-- Notificação Toast Flutuante -->
-    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
-        <div class="vkei-box px-5 py-3 rounded-lg flex items-center gap-3 text-sm font-typewriter">
-            <span class="text-xl">🥀</span>
-            <span id="toast-message">Alterações seladas com sucesso!</span>
+    <!-- Notificação Toast -->
+    <div id="toast-notification" class="fixed bottom-4 right-4 z-50 hidden bg-black border-2 border-[var(--accent-bright)] text-[var(--text-main)] px-4 py-2.5 rounded shadow-2xl font-typewriter text-xs flex items-center gap-2">
+        <span>🥀</span>
+        <span id="toast-message">Mensagem</span>
+    </div>
+
+    <!-- Barra Superior de Controle do Dono & Efeitos -->
+    <div class="bg-black/95 border-b-2 border-[var(--border-ornate)] px-3 py-2 flex flex-wrap justify-between items-center gap-2 sticky top-0 z-40 shadow-lg">
+        <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-typewriter text-[10px] text-[var(--text-muted)] uppercase mr-1">Estética:</span>
+            <button onclick="setTheme('crimson')" class="px-2 py-0.5 text-[10px] font-typewriter bg-red-950 border border-red-600 text-red-200 hover:bg-red-800 rounded">Crimson</button>
+            <button onclick="setTheme('royal')" class="px-2 py-0.5 text-[10px] font-typewriter bg-indigo-950 border border-indigo-500 text-indigo-200 hover:bg-indigo-800 rounded">Aristocrat</button>
+            <button onclick="setTheme('angelic')" class="px-2 py-0.5 text-[10px] font-typewriter bg-zinc-900 border border-zinc-400 text-zinc-200 hover:bg-zinc-700 rounded">Angelic</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <button onclick="toggleParticles()" id="toggle-particles-btn" class="px-2 py-0.5 text-[10px] font-typewriter bg-zinc-900 border border-zinc-600 rounded hover:border-[var(--accent-bright)]">၇୧     ׄ    𓈒 pétalas: ON</button>
+            <button onclick="toggleSparkles()" id="toggle-sparkle-btn" class="px-2 py-0.5 text-[10px] font-typewriter bg-zinc-900 border border-zinc-600 rounded hover:border-[var(--accent-bright)]">၇୧     ׄ    𓈒 rastro: ON</button>
+            <button onclick="toggleEditMode()" class="px-2.5 py-0.5 text-[10px] font-typewriter bg-[var(--accent-primary)] border border-[var(--border-metallic)] text-white font-bold rounded hover:brightness-125 shadow">
+                <i class="fa-solid fa-key mr-1"></i><span id="edit-btn-text">Modo Edição: OFF</span>
+            </button>
+            <button onclick="resetAllData()" class="px-2 py-0.5 text-[10px] font-typewriter bg-zinc-950 border border-zinc-700 text-zinc-400 hover:text-red-400 rounded" title="Resetar para padrão">
+                <i class="fa-solid fa-rotate-left"></i>
+            </button>
         </div>
     </div>
 
-    <!-- Barra Superior de Controle -->
-    <div class="sticky top-0 z-30 bg-black/95 border-b-2 border-[var(--border-metallic)] shadow-lg backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-            <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-retro text-base text-[var(--text-muted)] mr-1"><i class="fa-solid fa-palette"></i> ESTÉTICA:</span>
-                <button onclick="setTheme('crimson')" class="btn-vkei px-2.5 py-1 rounded font-retro text-sm tracking-wider">🩸 Crimson</button>
-                <button onclick="setTheme('aristocrat')" class="px-2.5 py-1 rounded font-retro text-sm tracking-wider bg-purple-950 border-2 border-yellow-500 text-yellow-200">👑 Aristocrat</button>
-                <button onclick="setTheme('angelic')" class="px-2.5 py-1 rounded font-retro text-sm tracking-wider bg-pink-950 border-2 border-pink-300 text-pink-100">🎀 Angelic</button>
-            </div>
-
-            <div class="flex items-center gap-2 flex-wrap">
-                <button id="toggle-particles-btn" onclick="toggleParticles()" class="y2k-stamp px-2.5 py-1 rounded font-retro text-sm text-[var(--text-main)]">🥀 Pétalas: ON</button>
-                <button id="toggle-sparkle-btn" onclick="toggleSparkles()" class="y2k-stamp px-2.5 py-1 rounded font-retro text-sm text-[var(--text-main)]">✨ Rastro: ON</button>
-                <button id="edit-mode-btn" onclick="toggleEditMode()" class="btn-vkei px-3 py-1 rounded font-bold font-typewriter text-xs sm:text-sm flex items-center gap-1.5 shadow-md">
-                    <i class="fa-solid fa-feather-pointed"></i> <span id="edit-btn-text">Modo Edição: OFF</span>
-                </button>
-                <button onclick="resetAllData()" class="px-2 py-1 rounded bg-zinc-900 border border-zinc-600 text-zinc-400 hover:text-white font-retro text-sm" title="Restaurar padrão">
-                    <i class="fa-solid fa-rotate-left"></i>
-                </button>
-            </div>
+    <!-- Letreiro Superior com Stamps 88x31 -->
+    <div class="bg-black border-b-2 border-[var(--border-ornate)] py-1.5 overflow-hidden whitespace-nowrap relative flex items-center">
+        <div id="top-marquee" class="inline-block animate-marquee font-typewriter text-xs text-[var(--text-muted)] tracking-wider flex items-center gap-4">
+            <img src="https://64.media.tumblr.com/caf39988d55afcba4612133e21913e12/db34466a081cfc11-9b/s100x200/cf08a43026b9048e3c721d9c61b613634f722fc8.pnj" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://64.media.tumblr.com/d01c77719f523c5e8e451e4349b5340f/b5d6dcce09d8d7cb-37/s100x200/8d63ec6f9e04dff8ae634da3486a96f161326058.gifv" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://64.media.tumblr.com/2bd1167eb5a0dff133a51f9b16f775a6/bc7072224b03f529-56/s100x200/1168d426d31e6fed2d0de49d73fa0d70e6508412.gifv" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://64.media.tumblr.com/b9c3722b2c8703e14e8c64dc6afcff28/f79b2fa88b5f033d-ba/s100x200/070d050c86b782ef004466bb33cf23de7013a0e6.gifv" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://64.media.tumblr.com/a447a715f6650c981d9652363019d491/4c69562d5d963b37-c9/s100x200/5a64c3449dd59293a49f7dafbd129fc35ed9f73c.pnj" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/85ec83b0-1e60-405e-b1c7-b84d893d3838/d9ww5zz-1bd39714-b157-4c0a-9d09-71c9bb6beeca.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiJcL2ZcLzg1ZWM4M2IwLTFlNjAtNDA1ZS1iMWM3LWI4NGQ4OTNkMzgzOFwvZDl3dzV6ei0xYmQzOTcxNC1iMTU3LTRjMGEtOWQwOS03MWM5YmI2YmVlY2EucG5nIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.0OEMMZs2x669sRgQBKIezOgbynCc1ngg3WBY8525bEQ" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/841b8bb1-95d0-4020-b763-102d2fe62719/dirm9zy-af5bd063-67eb-4f65-a822-179edb90ee92.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiIvZi84NDFiOGJiMS05NWQwLTQwMjAtYjc2My0xMDJkMmZlNjI3MTkvZGlybTl6eS1hZjViZDA2My02N2ViLTRmNjUtYTgyMi0xNzllZGI5MGVlOTIucG5nIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.heBY08ObNTk8ErLJlgzBjZrXQXt0afC4Mk78i4horbM" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://i.postimg.cc/HWNMgJgq/tumblr-136025ea51fd1a021a501fd2dade35ab-b8070b00-100.png" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://64.media.tumblr.com/c795271e446dc69e5d7053c0a13338db/1b8381f969116a1e-78/s100x200/7c8ef88f4876d7caa62907795072172c3c376fd9.pnj" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://64.media.tumblr.com/39567e6c1ac26ca6c152ed8d3da6e6eb/4e50d992a23d3a7e-a5/s100x200/41dca155a5784e7c45af2a807435cbe0818e0c57.gifv" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://64.media.tumblr.com/fce6e2b089465cf62483a96a9fe5b1d9/56838e9c58515ae2-a9/s100x200/44097831ddf86493f83d92bb36e93ae2ef19396b.pnj" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://64.media.tumblr.com/af16fb3b28a3efcf64eddfcf7f3f9ac1/8c49db604b0f3002-5d/s100x200/e21027889b35e76230efe2e5d17e8a124b1f7393.pnj" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://64.media.tumblr.com/31e9a20a7dd564898bca614e8714124d/473928ea48888009-78/s100x200/fc122ddec2864347ac6ced4352c5903a0db83a43.pnj" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://64.media.tumblr.com/1f05704d0bb02629e4f0c9d2956d3f07/473928ea48888009-80/s100x200/de965c3755aa2cc768b659ab2a750e6bd101a16e.gifv" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://64.media.tumblr.com/d574544e6c69af20d8f7be98df365c04/65ab56dd16d6c002-79/s100x200/a77c8012bb82d2517efe7fd859e9dea5cd2112af.gifv" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://64.media.tumblr.com/3fd5bbb8b3a8652b9aa47e35a34e0182/7e100f44603c3879-27/s250x400/08c504f96ce1e532a63fd697328e692ec04836d8.gifv" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://64.media.tumblr.com/4a64721d8d355372622f3241d44d2b93/57ac81bdee30a3b1-bb/s100x200/002f0c3c51528b213b9792ecf7a243a846c69cb1.pnj" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://64.media.tumblr.com/becc3b16f0865b9dbe36d400a86a46a8/a4d79399669d38d4-3b/s100x200/8ec977f4e068c27f906c31357b2efcd8b866e9a6.gifv" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://64.media.tumblr.com/5e722434de222273f5005fc3bc413c2d/2b2674e26ba1a17e-c0/s100x200/cb3b608dc077680c627c5dbdd4c7ab5f50b10722.pnj" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://files.catbox.moe/mrywdx.png" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://64.media.tumblr.com/14578b74a26c2aeef37fce1cbc8b5bdd/74876e504c5c7cde-b7/s100x200/973ac73b833302b6b674aec26c8924181f0a1750.pnj" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://files.catbox.moe/z5e1xo.gif" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://files.catbox.moe/64cjr0.png" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://files.catbox.moe/4v9e97.png" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://i.postimg.cc/5y7F5sNG/mma61s.png" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://i.postimg.cc/SKtnKRcM/d77mmkz-5f0071ea-4866-4e7d-b34f-5893b612c0d5.png" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://i.postimg.cc/Wb0YkgFv/Tumblr-l-114876054157270.gif" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://i.postimg.cc/763rM81d/Tumblr-l-266422917930970.png" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://i.postimg.cc/SQD4MQmQ/tumblr-pu7idm-CVJe1xbgu08o5-100.png" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://i.postimg.cc/YqLPSGKy/Tumblr-l-65193541606326.png" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
+            <img src="https://i.postimg.cc/pTWKmd0Y/tumblr-c172fd75fd541d6145b399ffe7d728bf-07f86381-100.png" alt="stamp 88x31" class="inline-block h-[31px] w-[88px] object-cover mx-2 align-middle border border-zinc-700">
         </div>
     </div>
 
-    <!-- Letreiro Marquee -->
-    <div class="marquee-container py-1.5 font-retro text-lg tracking-widest text-[var(--text-main)]">
-        <div class="marquee-content" id="top-marquee">
-            ✝ BEM-VINDO AO MEU SANTUÁRIO OBSCURO 🥀 "A beleza é efêmera, mas a decadência é eterna..." ⛓️ VISUAL KEI NEVER DIES 🦇 OUVINDO MELODIAS MELANCÓLICAS À MEIA-NOITE 🕷️
-        </div>
-    </div>
-
-    <div class="lace-border-top"></div>
-
-    <!-- CONTAINER PRINCIPAL -->
-    <main class="max-w-5xl mx-auto px-3 sm:px-5 py-6 space-y-5 relative z-10">
-        <div class="vkei-box rounded-xl overflow-hidden">
+    <!-- Container Principal (Janela Retrô Centralizada) -->
+    <main class="max-w-4xl mx-auto mt-6 px-3 sm:px-6 relative z-10">
+        <div class="retro-window bg-[var(--bg-panel)] border-4 border-[var(--border-metallic)] shadow-[0_0_40px_rgba(0,0,0,0.95)] rounded-sm overflow-hidden">
             
-            <div class="bg-gradient-to-r from-black via-[var(--accent-main)] to-black px-3 py-2 border-b-2 border-[var(--border-metallic)] flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2 font-retro text-base tracking-widest text-white">
-                    <span>✝</span>
-                    <span id="window-title">NOCTURNE_SANCTUARY.EXE</span>
+            <!-- Barra de Título da Janela -->
+            <div class="bg-gradient-to-r from-black via-[var(--accent-primary)] to-black px-3 py-1.5 border-b-2 border-[var(--border-metallic)] flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs">♱</span>
+                    <span id="window-title" class="font-typewriter text-xs font-bold tracking-widest uppercase text-white">NOCTURNE_SCAR.EXE</span>
                 </div>
-                <div class="flex-1 max-w-md mx-2 bg-black/90 border border-inset border-zinc-600 rounded px-2.5 py-0.5 flex items-center justify-between font-retro text-sm text-[var(--text-muted)]">
-                    <span class="truncate"><i class="fa-solid fa-lock text-xs text-[var(--accent-bright)] mr-1.5"></i>http://www.nocturne-vkei.jp/~sanctuary/index.html</span>
-                    <span class="text-xs text-emerald-400 ml-2">★ 2003</span>
-                </div>
-                <div class="flex items-center gap-1 font-retro text-xs">
-                    <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-500 text-white">_</span>
-                    <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-500 text-white">□</span>
-                    <span class="px-2 py-0.5 bg-red-950 border border-red-400 text-red-200">×</span>
+                <div class="flex gap-1">
+                    <span class="w-4 h-4 bg-zinc-800 border border-zinc-400 text-[10px] flex items-center justify-center font-bold">_</span>
+                    <span class="w-4 h-4 bg-zinc-800 border border-zinc-400 text-[10px] flex items-center justify-center font-bold">□</span>
+                    <span class="w-4 h-4 bg-red-900 border border-zinc-400 text-[10px] flex items-center justify-center font-bold">×</span>
                 </div>
             </div>
 
-            <!-- CABEÇALHO & WIDGET SPOTIFY / WINAMP -->
-            <header class="p-5 sm:p-6 tartan-accent border-b-2 border-[var(--border-metallic)]">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                    
-                    <div class="lg:col-span-7 flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-4">
-                        <div class="relative w-28 h-28 sm:w-32 sm:h-32 shrink-0 group">
-                            <div class="absolute -inset-1.5 rounded-full bg-gradient-to-tr from-[var(--accent-main)] via-[var(--border-metallic)] to-[var(--accent-bright)] animate-spin" style="animation-duration: 12s;"></div>
-                            <img id="profile-avatar" 
-                                 src="https://placehold.co/300x300/1a050d/f8fafc?text=✝+V-KEI+✝" 
-                                 onerror="this.src='https://placehold.co/300x300/000000/ffffff?text=NOCTURNE'"
-                                 alt="Avatar Gótico" 
-                                 class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-black shadow-xl">
-                            <button onclick="changeAvatarPrompt()" class="absolute bottom-0 right-0 btn-vkei w-8 h-8 rounded-full flex items-center justify-center text-xs shadow-lg" title="Alterar Foto">
-                                <i class="fa-solid fa-camera"></i>
-                            </button>
-                        </div>
+            <!-- Barra de Endereço URL Retrô -->
+            <div class="bg-zinc-950 px-3 py-1.5 border-b border-zinc-800 flex items-center gap-2 font-typewriter text-xs">
+                <span class="text-zinc-500">Address:</span>
+                <div class="flex-1 bg-black border border-zinc-700 px-2.5 py-0.5 text-[var(--accent-bright)] truncate">
+                    https://nocturne-sanctuary.vkei.jp/index.html
+                </div>
+                <span class="text-[10px] text-zinc-400 hidden sm:inline">🔒 SSL 1999</span>
+            </div>
 
-                        <div class="space-y-2 flex-1">
-                            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-black/80 border border-[var(--border-metallic)] text-xs font-retro tracking-widest text-[var(--accent-bright)]">
-                                <span>✝ EST. 1999</span>
-                                <span>•</span>
-                                <span class="blink-text">● ONLINE NO ABISMO</span>
-                            </div>
-                            
-                            <h1 id="site-title" class="font-gothic text-4xl sm:text-5xl text-glow tracking-wide leading-none">
-                                Nocturne Velvet
-                            </h1>
-                            
-                            <p id="site-subtitle" class="font-serif-dramatic italic text-sm sm:text-base text-[var(--text-muted)] border-l-4 border-[var(--accent-bright)] pl-3 py-0.5 bg-black/50 rounded-r">
-                                "Entre rendas negras, acordes distorcidos e rosas de cristal — um arquivo pessoal da minha alma teatral."
-                            </p>
+            <!-- Borda de Renda Superior -->
+            <div class="lace-divider"></div>
 
-                            <div class="flex flex-wrap justify-center sm:justify-start gap-1.5 pt-1">
-                                <span class="y2k-stamp px-2 py-0.5 text-[11px] font-retro tracking-wider text-red-400">✝ GOTHIC LOLITA</span>
-                                <span class="y2k-stamp px-2 py-0.5 text-[11px] font-retro tracking-wider text-purple-300">🦇 VISUAL KEI</span>
-                                <span class="y2k-stamp px-2 py-0.5 text-[11px] font-retro tracking-wider text-cyan-300 blink-text">★ Y2K HUB ★</span>
-                            </div>
-                        </div>
-                    </div>
+            <!-- Cabeçalho Gótico -->
+            <header class="text-center py-6 px-4 tartan-bg border-b-2 border-[var(--border-ornate)] relative">
+                <h1 id="site-title" class="font-gothic text-4xl sm:text-6xl text-white drop-shadow-[0_0_12px_var(--accent-bright)] tracking-wider">
+                    Nocturne Sanctuary
+                </h1>
+                <p id="site-subtitle" class="font-cinzel text-xs sm:text-sm text-[var(--text-muted)] tracking-[0.25em] uppercase mt-2">
+                    ✝ Aesthetic • Visual Kei • Gothic Decadence ✝
+                </p>
 
-                    <!-- WIDGET SPOTIFY STATUS & WINAMP SYNTH -->
-                    <div class="lg:col-span-5">
-                        <div class="bg-[#09090b] border-2 border-[var(--border-metallic)] rounded-lg p-3 shadow-[0_0_20px_rgba(0,0,0,0.95)] font-retro">
-                            <div class="bg-gradient-to-r from-emerald-950 via-black to-[var(--accent-main)] px-2 py-0.5 flex justify-between items-center text-xs text-white border-b border-zinc-600 mb-2">
-                                <span class="tracking-widest font-bold flex items-center gap-1.5">
-                                    <i class="fa-brands fa-spotify text-emerald-400"></i> SPOTIFY STATUS & V-AMP
-                                </span>
-                                <span class="text-[11px] text-emerald-400 blink-text">● NOW PLAYING</span>
-                            </div>
+                <!-- Tags / Botões com Blinkies -->
+                <div class="flex flex-wrap justify-center gap-3 mt-5">
+                    <button onclick="switchPortalTab('about')" id="tab-btn-about" class="portal-tab-btn active-tab px-3 py-1.5 bg-black border-2 border-[var(--border-metallic)] text-[var(--text-main)] font-typewriter text-xs uppercase flex items-center gap-2 shadow-md hover:border-[var(--accent-bright)] transition-all">
+                        <img src="https://files.catbox.moe/cgxiku.gif" alt="vampirism" class="h-[15px] w-auto object-contain">
+                    </button>
 
-                            <div class="bg-black border-2 border-inset border-zinc-800 p-2 rounded mb-2 flex items-center gap-3">
-                                <div class="relative w-14 h-14 shrink-0">
-                                    <img id="spotify-album-cover" 
-                                         src="https://placehold.co/150x150/2a0813/f472b6?text=🥀+ALBUM" 
-                                         onerror="this.src='https://placehold.co/150x150/000000/ffffff?text=V-KEI'"
-                                         alt="Capa" 
-                                         class="w-14 h-14 rounded object-cover border border-[var(--border-metallic)]">
-                                    <button onclick="changeAlbumCoverPrompt()" class="absolute -bottom-1 -right-1 bg-black border border-zinc-500 text-white w-5 h-5 rounded-full text-[10px] flex items-center justify-center hover:border-[var(--accent-bright)]" title="Trocar Capa">
-                                        <i class="fa-solid fa-pen"></i>
-                                    </button>
-                                </div>
+                    <button onclick="switchPortalTab('likes')" id="tab-btn-likes" class="portal-tab-btn px-3 py-1.5 bg-black border-2 border-[var(--border-metallic)] text-[var(--text-main)] font-typewriter text-xs uppercase flex items-center gap-2 shadow-md hover:border-[var(--accent-bright)] transition-all">
+                        <img src="https://64.media.tumblr.com/e6e5560fc6219fa87f39dd73e902a886/51540b795fb01883-da/s250x400/6d6106f9bc6566229e6062f5f63dd17fed643113.gifv" alt="cowboy lover" class="h-[15px] w-auto object-contain">
+                    </button>
 
-                                <div class="flex-1 overflow-hidden">
-                                    <div class="text-base text-[var(--accent-bright)] truncate font-bold" id="track-title">
-                                        01. Au Revoir ~Larmes de Rose~
-                                    </div>
-                                    <div class="text-xs text-zinc-300 truncate" id="track-artist">
-                                        Malice Mizer • Merveilles
-                                    </div>
-                                    <div class="flex items-center justify-between mt-1">
-                                        <span id="player-status" class="text-[11px] text-emerald-400">SYNTH READY</span>
-                                        <div id="visualizer" class="flex items-end gap-0.5 h-4">
-                                            <div class="eq-bar h-1"></div>
-                                            <div class="eq-bar h-3"></div>
-                                            <div class="eq-bar h-4"></div>
-                                            <div class="eq-bar h-2"></div>
-                                            <div class="eq-bar h-3"></div>
-                                            <div class="eq-bar h-1"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                    <button onclick="switchPortalTab('diary')" id="tab-btn-diary" class="portal-tab-btn px-3 py-1.5 bg-black border-2 border-[var(--border-metallic)] text-[var(--text-main)] font-typewriter text-xs uppercase flex items-center gap-2 shadow-md hover:border-[var(--accent-bright)] transition-all">
+                        <img src="https://64.media.tumblr.com/438981cff4d3aafb2606635db66ea011/309219964b90f7d9-8f/s250x400/107cbb2afb6d1fd5b87fbbbe0f984c9a0e4c3399.gifv" alt="night person" class="h-[15px] w-auto object-contain">
+                    </button>
 
-                            <div class="flex items-center justify-between gap-1.5">
-                                <div class="flex items-center gap-1">
-                                    <button onclick="prevTrack()" class="btn-vkei px-2 py-0.5 rounded text-xs"><i class="fa-solid fa-backward-step"></i></button>
-                                    <button id="play-pause-btn" onclick="togglePlayMusic()" class="btn-vkei px-3 py-0.5 rounded text-xs font-bold"><i class="fa-solid fa-play"></i> PLAY SYNTH</button>
-                                    <button onclick="stopMusic()" class="btn-vkei px-2 py-0.5 rounded text-xs"><i class="fa-solid fa-stop"></i></button>
-                                    <button onclick="nextTrack()" class="btn-vkei px-2 py-0.5 rounded text-xs"><i class="fa-solid fa-forward-step"></i></button>
-                                </div>
-                                <span class="text-[11px] text-zinc-400">128kbps</span>
-                            </div>
-                        </div>
-                    </div>
-
+                    <button onclick="switchPortalTab('socials')" id="tab-btn-socials" class="portal-tab-btn px-3 py-1.5 bg-black border-2 border-[var(--border-metallic)] text-[var(--text-main)] font-typewriter text-xs uppercase flex items-center gap-2 shadow-md hover:border-[var(--accent-bright)] transition-all">
+                        <img src="https://64.media.tumblr.com/edcdcbbe6db614b354de4133bf6650d6/b11f120dd0c1c6cc-5d/s250x400/18c498e7c7233a928bb6187ebc3c77f5d66d2203.gifv" alt="zzzzz" class="h-[15px] w-auto object-contain">
+                    </button>
                 </div>
             </header>
 
-            <!-- NAVEGAÇÃO POR ABAS DO PORTAL -->
-            <nav class="bg-black/90 border-b-2 border-[var(--border-metallic)] p-2.5 flex flex-wrap justify-center gap-2 sm:gap-3 font-retro text-base sm:text-lg">
-                <button onclick="switchPortalTab('about')" id="tab-btn-about" class="portal-tab-btn active-tab px-4 py-1.5 rounded flex items-center gap-2 tracking-wider">
-                    <span>🦇</span> <span>ABOUT ME</span>
-                </button>
-                <button onclick="switchPortalTab('likes')" id="tab-btn-likes" class="portal-tab-btn px-4 py-1.5 rounded flex items-center gap-2 tracking-wider">
-                    <span>🥀</span> <span>LIKES & INTERESSES</span>
-                </button>
-                <button onclick="switchPortalTab('diary')" id="tab-btn-diary" class="portal-tab-btn px-4 py-1.5 rounded flex items-center gap-2 tracking-wider">
-                    <span>📜</span> <span>DIARY & GUESTBOOK</span>
-                </button>
-                <button onclick="switchPortalTab('socials')" id="tab-btn-socials" class="portal-tab-btn px-4 py-1.5 rounded flex items-center gap-2 tracking-wider">
-                    <span>⛓️</span> <span>OTHERS & SOCIALS</span>
-                </button>
-            </nav>
+            <!-- Widget Spotify Status + Winamp MP3 Player -->
+            <section class="bg-black/90 border-b-2 border-[var(--border-ornate)] p-4">
+                <div class="max-w-2xl mx-auto bg-zinc-950 border-2 border-[var(--border-metallic)] rounded p-3 flex flex-col sm:flex-row items-center gap-4 shadow-inner">
+                    <!-- Capa do Álbum -->
+                    <div class="relative group cursor-pointer flex-shrink-0" onclick="changeAlbumCoverPrompt()" title="Clique no Modo Edição para trocar a capa">
+                        <img id="spotify-album-cover" src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=200&q=80" alt="Album Cover" class="w-16 h-16 object-cover border-2 border-[var(--accent-bright)] transition-all">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[10px] font-typewriter text-center p-1">
+                            Trocar Capa
+                        </div>
+                    </div>
 
-            <!-- CONTEÚDO DAS ABAS -->
-            <div class="p-4 sm:p-6 bg-black/40">
+                    <!-- Informações da Música & Equalizador -->
+                    <div class="flex-1 text-center sm:text-left min-w-0 w-full">
+                        <div class="flex items-center justify-center sm:justify-between gap-2 mb-1">
+                            <span class="text-[10px] font-typewriter uppercase px-1.5 py-0.5 bg-[var(--accent-primary)] text-white rounded">WINAMP MP3 • <span id="player-status">STOPPED ■</span></span>
+                            <!-- Equalizador Animado -->
+                            <div class="flex items-end gap-0.5 h-4">
+                                <div class="eq-bar w-1 bg-[var(--accent-bright)] h-1 transition-all"></div>
+                                <div class="eq-bar w-1 bg-[var(--accent-bright)] h-2 transition-all"></div>
+                                <div class="eq-bar w-1 bg-[var(--accent-bright)] h-1 transition-all"></div>
+                                <div class="eq-bar w-1 bg-[var(--accent-bright)] h-3 transition-all"></div>
+                                <div class="eq-bar w-1 bg-[var(--accent-bright)] h-1 transition-all"></div>
+                            </div>
+                        </div>
+                        <p id="track-title" class="font-typewriter text-sm font-bold text-white truncate">01. Au Revoir ~Larmes de Rose~</p>
+                        <p id="track-artist" class="font-typewriter text-xs text-[var(--text-muted)] truncate">Malice Mizer • Merveilles</p>
+                    </div>
+
+                    <!-- Controles do Player & Botão de Configurar 5 MP3s -->
+                    <div class="flex flex-wrap justify-center gap-1.5">
+                        <button onclick="prevTrack()" class="px-2.5 py-1.5 bg-zinc-900 border border-zinc-600 hover:border-[var(--accent-bright)] text-xs rounded" title="Anterior">
+                            <i class="fa-solid fa-backward-step"></i>
+                        </button>
+                        <button onclick="togglePlayMusic()" id="play-pause-btn" class="px-3 py-1.5 bg-[var(--accent-primary)] border border-[var(--border-metallic)] hover:brightness-125 text-white font-typewriter text-xs font-bold rounded flex items-center gap-1.5">
+                            <i class="fa-solid fa-play"></i> PLAY
+                        </button>
+                        <button onclick="nextTrack()" class="px-2.5 py-1.5 bg-zinc-900 border border-zinc-600 hover:border-[var(--accent-bright)] text-xs rounded" title="Próxima">
+                            <i class="fa-solid fa-forward-step"></i>
+                        </button>
+                        <!-- Botão para abrir o Gerenciador de MP3 do Dono -->
+                        <button onclick="openMp3Manager()" class="px-2.5 py-1.5 bg-zinc-900 border border-[var(--accent-bright)] text-[var(--accent-bright)] hover:bg-[var(--accent-primary)] hover:text-white font-typewriter text-xs rounded" title="Configurar até 5 músicas MP3 (Apenas Dono)">
+                            <i class="fa-solid fa-music"></i> 5 MP3s
+                        </button>
+                    </div>
+                    <!-- Modal Gerenciador de MP3 (Até 5 Músicas) -->
+<div id="mp3-modal" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-black border-2 border-[var(--border-ornate)] p-4 max-w-md w-full rounded-lg shadow-2xl relative">
+        <h3 class="font-typewriter text-sm font-bold text-[var(--accent-bright)] mb-3 text-center"> CONFIGURAR PLAYLIST MP3</h3>
+        <p class="text-[11px] text-[var(--text-muted)] mb-3 text-center">Cole os links diretos de arquivos .mp3.</p>
+        
+        <div id="mp3-slots-container" class="flex flex-col gap-3 max-h-64 overflow-y-auto pr-1 mb-4">
+            <!-- Os slots das 5 músicas serão injetados dinamicamente aqui pelo JavaScript -->
+        </div>
+
+        <div class="flex justify-between items-center gap-2">
+            <button onclick="addMp3Slot()" class="px-2 py-1 bg-zinc-900 border border-zinc-600 text-xs text-white hover:border-[var(--accent-bright)]">+ Adicionar Música</button>
+            <div class="flex gap-2">
+                <button onclick="closeMp3Modal()" class="px-3 py-1 bg-zinc-900 border border-zinc-600 text-xs text-zinc-300">Cancelar</button>
+                <button onclick="saveMp3Playlist()" class="px-3 py-1 bg-[var(--accent-bright)] text-black font-bold text-xs hover:opacity-90">Salvar Playlist</button>
+            </div>
+        </div>
+    </div>
+</div>
+                </div>
+            </section>
+
+            <!-- Conteúdo das Abas -->
+            <div class="p-4 sm:p-6">
 
                 <!-- ABA 1: ABOUT ME -->
-                <div id="portal-tab-about" class="portal-tab-content space-y-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div class="vkei-box p-4 rounded-lg space-y-3">
-                            <h2 class="font-cinzel text-lg font-bold text-glow border-b border-[var(--border-ornate)] pb-1">✝ IDENTIFICAÇÃO</h2>
-                            <div class="font-typewriter text-xs space-y-2">
-                                <p><strong>Nome:</strong> <span id="profile-name">Nocturne</span></p>
-                                <p><strong>Pronomes:</strong> <span id="profile-pronouns">ele / dele</span></p>
-                                <p><strong>Signo:</strong> <span id="status-sign">Escorpião ♏</span></p>
-                                <p><strong>Subgênero Favorito:</strong> <span id="status-subgenre">Gothic & Oshare Kei</span></p>
-                                <p><strong>Humor Atual:</strong> <span id="status-mood">🥀 Melancólico</span></p>
+                <div id="portal-tab-about" class="portal-tab-content">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+                        <!-- Coluna do Avatar e Status -->
+                        <div class="bg-black/80 border-2 border-[var(--border-ornate)] p-4 rounded text-center ornate-frame">
+                            <div class="relative group cursor-pointer inline-block" onclick="changeAvatarPrompt()">
+                                <img id="profile-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Avatar" class="w-40 h-40 object-cover mx-auto border-2 border-[var(--border-metallic)] shadow-lg">
+                                <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center font-typewriter text-xs">
+                                    Alterar Foto
+                                </div>
+                            </div>
+                            <h2 id="profile-name" class="font-cinzel text-xl font-bold text-white mt-3">scar</h2>
+                            <p id="profile-pronouns" class="font-typewriter text-xs text-[var(--accent-bright)]">ele / dele</p>
+
+                            <div class="mt-4 pt-3 border-t border-zinc-800 text-left font-typewriter text-xs space-y-1.5">
+                                <div><span class="text-zinc-500">signo :</span> <span id="status-sign">touro</span></div>
+                                <div><span class="text-zinc-500">mbti :</span> <span id="status-subgenre">isfp</span></div>
+                                <div><span class="text-zinc-500">casa :</span> <span id="status-subgenre">sonserina</span></div>
+                                <div><span class="text-zinc-500">chalé :</span> <span id="status-subgenre">20 / hecate</span></div>
+                                <div><span class="text-zinc-500">humor :</span> <span id="status-mood">neutro</span></div>
                             </div>
                         </div>
 
-                        <div class="vkei-box p-4 rounded-lg space-y-3">
-                            <h2 class="font-cinzel text-lg font-bold text-glow border-b border-[var(--border-ornate)] pb-1">✝ MANIFESTO</h2>
-                            <p id="profile-bio" class="font-typewriter text-xs leading-relaxed text-[var(--text-muted)]">
-                                Colecionador de vinis raros, mangás shoujo sombrios dos anos 90 e melodias barrocas. Este santuário é um portal aberto para quem aprecia a estética teatral e a nostalgia da web antiga.
-                            </p>
+                        <!-- Coluna da Biografia -->
+                        <div class="md:col-span-2 bg-black/80 border-2 border-[var(--border-ornate)] p-5 rounded space-y-4">
+                            <div class="border-b border-[var(--border-metallic)] pb-2 flex justify-between items-center">
+                                <h3 class="font-cinzel text-lg text-[var(--accent-bright)] font-bold">✿　　sobre mim  　𓏏　</h3>
+                                <span class="font-typewriter text-[10px] text-zinc-500">FILE: BIO.TXT</span>
+                            </div>
+                            <div id="profile-bio" class="font-typewriter text-sm leading-relaxed text-[var(--text-main)] space-y-3">
+                                <p>Bem-vindo ao meu pequeno refúgio digital inspirado na era de ouro do Visual Kei japonês dos anos 90 e início dos anos 2000.</p>
+                                <p>Sou apaixonado por música gótica, estética vitoriana decadente, animes clássicos, RPGs sombrios e colecionar memórias em formato pixelado. Sinta-se à vontade para explorar minhas obsessões na aba ao lado ou assinar o meu livro de visitas!</p>
+                            </div>
+
+                            <!-- Citação Destacada -->
+                            <blockquote class="border-l-4 border-[var(--accent-bright)] bg-zinc-950/90 p-3 font-typewriter text-xs italic text-[var(--text-muted)]">
+                                "Dans le jardin des roses noires, le temps s'arrête pour ceux qui rêvent."
+                            </blockquote>
                         </div>
                     </div>
                 </div>
 
-                <!-- ABA 2: LIKES & INTERESSES (10 CÍRCULOS + POSTERS) -->
-                <div id="portal-tab-likes" class="portal-tab-content hidden space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-metallic)] pb-2">
-                        <h2 class="font-cinzel text-xl font-bold text-glow">
-                            🥀 MEUS INTERESSES & POSTERS DAS OBSESSÕES 🥀
-                        </h2>
-                        <span class="font-retro text-sm text-[var(--accent-bright)]">*Clique em um círculo abaixo para abrir os posters</span>
+                <!-- ABA 2: INTERESSES (10 CÍRCULOS + POSTERS COLECIONÁVEIS) -->
+                <div id="portal-tab-likes" class="portal-tab-content hidden space-y-6">
+                    <div class="text-center">
+                        <h3 class="font-cinzel text-xl text-[var(--accent-bright)] font-bold">✿　　interesses  　𓏏　</h3>
+                        <p class="font-typewriter text-xs text-[var(--text-muted)] mt-1">Clique em um dos tópicos abaixo para abrir os posters colecionáveis</p>
                     </div>
 
-                    <!-- Grade de 10 Tópicos em Círculo -->
-                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 py-2">
-                        <div onclick="openCategoryPosters('jogos')" class="cursor-pointer group text-center space-y-2">
-                            <div class="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full p-1 bg-gradient-to-tr from-[var(--accent-main)] to-[var(--border-metallic)] group-hover:scale-105 transition-transform shadow-lg">
-                                <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=300&q=80" alt="jogos" class="w-full h-full rounded-full object-cover border-2 border-black">
+                    <!-- Grade com os 10 Círculos Estilizados -->
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 justify-items-center bg-black/70 p-4 rounded border border-[var(--border-ornate)]">
+                        <!-- 1. Jogos -->
+                        <button onclick="openCategoryPosters('jogos')" class="group flex flex-col items-center gap-1.5 focus:outline-none">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[var(--border-metallic)] group-hover:border-[var(--accent-bright)] group-hover:scale-105 transition-all shadow-md">
+                                <img src="https://i.pinimg.com/736x/d6/ff/36/d6ff36b67b9ba2d62cf1ebb0eaa26274.jpg" alt="Jogos" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all">
                             </div>
-                            <span class="font-retro text-base text-[var(--text-main)] group-hover:text-[var(--accent-bright)] block">jogos</span>
-                        </div>
+                            <span class="font-typewriter text-xs text-[var(--text-main)] group-hover:text-[var(--accent-bright)]">jogos</span>
+                        </button>
 
-                        <div onclick="openCategoryPosters('animes')" class="cursor-pointer group text-center space-y-2">
-                            <div class="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full p-1 bg-gradient-to-tr from-[var(--accent-main)] to-[var(--border-metallic)] group-hover:scale-105 transition-transform shadow-lg">
-                                <img src="https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=300&q=80" alt="animes" class="w-full h-full rounded-full object-cover border-2 border-black">
+                        <!-- 2. Animes -->
+                        <button onclick="openCategoryPosters('animes')" class="group flex flex-col items-center gap-1.5 focus:outline-none">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[var(--border-metallic)] group-hover:border-[var(--accent-bright)] group-hover:scale-105 transition-all shadow-md">
+                                <img src="https://i.pinimg.com/1200x/bd/ee/fd/bdeefd406dc92fc857f6ee744c362c30.jpg" alt="Animes" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all">
                             </div>
-                            <span class="font-retro text-base text-[var(--text-main)] group-hover:text-[var(--accent-bright)] block">animes</span>
-                        </div>
+                            <span class="font-typewriter text-xs text-[var(--text-main)] group-hover:text-[var(--accent-bright)]">animes</span>
+                        </button>
 
-                        <div onclick="openCategoryPosters('series')" class="cursor-pointer group text-center space-y-2">
-                            <div class="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full p-1 bg-gradient-to-tr from-[var(--accent-main)] to-[var(--border-metallic)] group-hover:scale-105 transition-transform shadow-lg">
-                                <img src="https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&w=300&q=80" alt="series" class="w-full h-full rounded-full object-cover border-2 border-black">
+                        <!-- 3. Séries -->
+                        <button onclick="openCategoryPosters('series')" class="group flex flex-col items-center gap-1.5 focus:outline-none">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[var(--border-metallic)] group-hover:border-[var(--accent-bright)] group-hover:scale-105 transition-all shadow-md">
+                                <img src="https://i.pinimg.com/736x/82/c7/db/82c7db62e94320d0991271b023df95cf.jpg" alt="Séries" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all">
                             </div>
-                            <span class="font-retro text-base text-[var(--text-main)] group-hover:text-[var(--accent-bright)] block">series</span>
-                        </div>
+                            <span class="font-typewriter text-xs text-[var(--text-main)] group-hover:text-[var(--accent-bright)]">series</span>
+                        </button>
 
-                        <div onclick="openCategoryPosters('mangas')" class="cursor-pointer group text-center space-y-2">
-                            <div class="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full p-1 bg-gradient-to-tr from-[var(--accent-main)] to-[var(--border-metallic)] group-hover:scale-105 transition-transform shadow-lg">
-                                <img src="https://images.unsplash.com/photo-1618336753974-aae8e04506aa?auto=format&fit=crop&w=300&q=80" alt="mangas" class="w-full h-full rounded-full object-cover border-2 border-black">
+                        <!-- 4. Mangás -->
+                        <button onclick="openCategoryPosters('mangas')" class="group flex flex-col items-center gap-1.5 focus:outline-none">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[var(--border-metallic)] group-hover:border-[var(--accent-bright)] group-hover:scale-105 transition-all shadow-md">
+                                <img src="https://i.pinimg.com/736x/c5/71/13/c57113ac9e68c8f3c0cb9e98bbf78a72.jpg" alt="Mangás" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all">
                             </div>
-                            <span class="font-retro text-base text-[var(--text-main)] group-hover:text-[var(--accent-bright)] block">mangas</span>
-                        </div>
+                            <span class="font-typewriter text-xs text-[var(--text-main)] group-hover:text-[var(--accent-bright)]">mangas</span>
+                        </button>
 
-                        <div onclick="openCategoryPosters('filmes')" class="cursor-pointer group text-center space-y-2">
-                            <div class="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full p-1 bg-gradient-to-tr from-[var(--accent-main)] to-[var(--border-metallic)] group-hover:scale-105 transition-transform shadow-lg">
-                                <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=300&q=80" alt="filmes" class="w-full h-full rounded-full object-cover border-2 border-black">
+                        <!-- 5. Filmes -->
+                        <button onclick="openCategoryPosters('filmes')" class="group flex flex-col items-center gap-1.5 focus:outline-none">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[var(--border-metallic)] group-hover:border-[var(--accent-bright)] group-hover:scale-105 transition-all shadow-md">
+                                <img src="https://i.pinimg.com/1200x/33/4e/21/334e2155155dbffa0e66a5ab55f51313.jpg" alt="Filmes" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all">
                             </div>
-                            <span class="font-retro text-base text-[var(--text-main)] group-hover:text-[var(--accent-bright)] block">filmes</span>
-                        </div>
+                            <span class="font-typewriter text-xs text-[var(--text-main)] group-hover:text-[var(--accent-bright)]">filmes</span>
+                        </button>
 
-                        <div onclick="openCategoryPosters('musicas')" class="cursor-pointer group text-center space-y-2">
-                            <div class="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full p-1 bg-gradient-to-tr from-[var(--accent-main)] to-[var(--border-metallic)] group-hover:scale-105 transition-transform shadow-lg">
-                                <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=300&q=80" alt="musicas" class="w-full h-full rounded-full object-cover border-2 border-black">
+                        <!-- 6. Músicas -->
+                        <button onclick="openCategoryPosters('musicas')" class="group flex flex-col items-center gap-1.5 focus:outline-none">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[var(--border-metallic)] group-hover:border-[var(--accent-bright)] group-hover:scale-105 transition-all shadow-md">
+                                <img src="https://i.pinimg.com/736x/e7/6e/6a/e76e6aea49ec6da38db731863fca3f25.jpg" alt="Músicas" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all">
                             </div>
-                            <span class="font-retro text-base text-[var(--text-main)] group-hover:text-[var(--accent-bright)] block">musicas</span>
-                        </div>
+                            <span class="font-typewriter text-xs text-[var(--text-main)] group-hover:text-[var(--accent-bright)]">musicas</span>
+                        </button>
 
-                        <div onclick="openCategoryPosters('manhwas')" class="cursor-pointer group text-center space-y-2">
-                            <div class="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full p-1 bg-gradient-to-tr from-[var(--accent-main)] to-[var(--border-metallic)] group-hover:scale-105 transition-transform shadow-lg">
-                                <img src="https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=300&q=80" alt="manhwas" class="w-full h-full rounded-full object-cover border-2 border-black">
+                        <!-- 7. Manhwas -->
+                        <button onclick="openCategoryPosters('manhwas')" class="group flex flex-col items-center gap-1.5 focus:outline-none">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[var(--border-metallic)] group-hover:border-[var(--accent-bright)] group-hover:scale-105 transition-all shadow-md">
+                                <img src="https://i.pinimg.com/736x/41/a7/5c/41a75c3dd6b0dd155a030a0ff83f71b9.jpg" alt="Manhwas" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all">
                             </div>
-                            <span class="font-retro text-base text-[var(--text-main)] group-hover:text-[var(--accent-bright)] block">manhwas</span>
-                        </div>
+                            <span class="font-typewriter text-xs text-[var(--text-main)] group-hover:text-[var(--accent-bright)]">manhwas</span>
+                        </button>
 
-                        <div onclick="openCategoryPosters('doramas')" class="cursor-pointer group text-center space-y-2">
-                            <div class="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full p-1 bg-gradient-to-tr from-[var(--accent-main)] to-[var(--border-metallic)] group-hover:scale-105 transition-transform shadow-lg">
-                                <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=300&q=80" alt="doramas" class="w-full h-full rounded-full object-cover border-2 border-black">
+                        <!-- 8. Doramas -->
+                        <button onclick="openCategoryPosters('doramas')" class="group flex flex-col items-center gap-1.5 focus:outline-none">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[var(--border-metallic)] group-hover:border-[var(--accent-bright)] group-hover:scale-105 transition-all shadow-md">
+                                <img src="https://i.pinimg.com/736x/cf/b3/73/cfb373c9bee51c82206cbf794724c22d.jpg" alt="Doramas" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all">
                             </div>
-                            <span class="font-retro text-base text-[var(--text-main)] group-hover:text-[var(--accent-bright)] block">doramas</span>
-                        </div>
+                            <span class="font-typewriter text-xs text-[var(--text-main)] group-hover:text-[var(--accent-bright)]">doramas</span>
+                        </button>
 
-                        <div onclick="openCategoryPosters('kpop')" class="cursor-pointer group text-center space-y-2">
-                            <div class="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full p-1 bg-gradient-to-tr from-[var(--accent-main)] to-[var(--border-metallic)] group-hover:scale-105 transition-transform shadow-lg">
-                                <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=300&q=80" alt="kpop" class="w-full h-full rounded-full object-cover border-2 border-black">
+                        <!-- 9. Kpop -->
+                        <button onclick="openCategoryPosters('kpop')" class="group flex flex-col items-center gap-1.5 focus:outline-none">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[var(--border-metallic)] group-hover:border-[var(--accent-bright)] group-hover:scale-105 transition-all shadow-md">
+                                <img src="https://i.pinimg.com/736x/44/7b/f1/447bf1b5dcc3a249ba2e4014d193e9d0.jpg" alt="Kpop" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all">
                             </div>
-                            <span class="font-retro text-base text-[var(--text-main)] group-hover:text-[var(--accent-bright)] block">kpop</span>
-                        </div>
+                            <span class="font-typewriter text-xs text-[var(--text-main)] group-hover:text-[var(--accent-bright)]">kpop</span>
+                        </button>
 
-                        <div onclick="openCategoryPosters('desenhos')" class="cursor-pointer group text-center space-y-2">
-                            <div class="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full p-1 bg-gradient-to-tr from-[var(--accent-main)] to-[var(--border-metallic)] group-hover:scale-105 transition-transform shadow-lg">
-                                <img src="https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&w=300&q=80" alt="desenhos" class="w-full h-full rounded-full object-cover border-2 border-black">
+                        <!-- 10. Desenhos -->
+                        <button onclick="openCategoryPosters('desenhos')" class="group flex flex-col items-center gap-1.5 focus:outline-none">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[var(--border-metallic)] group-hover:border-[var(--accent-bright)] group-hover:scale-105 transition-all shadow-md">
+                                <img src="https://i.pinimg.com/736x/87/9a/10/879a10b89a0c8ea92ca478dd503a2296.jpg" alt="Desenhos" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all">
                             </div>
-                            <span class="font-retro text-base text-[var(--text-main)] group-hover:text-[var(--accent-bright)] block">desenhos</span>
-                        </div>
+                            <span class="font-typewriter text-xs text-[var(--text-main)] group-hover:text-[var(--accent-bright)]">desenhos</span>
+                        </button>
                     </div>
 
-                    <!-- Galeria de Posters -->
-                    <div class="bg-black/85 border-2 border-dashed border-[var(--border-metallic)] rounded-lg p-5 space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-ornate)] pb-2">
-                            <h3 id="posters-category-title" class="font-cinzel text-lg font-bold text-glow">
-                                🦇 POSTERS: JOGOS
-                            </h3>
-                            <button onclick="addCustomPosterPrompt()" class="btn-vkei px-3 py-1 rounded font-retro text-xs">
-                                <i class="fa-solid fa-plus"></i> ADICIONAR POSTER
+                    <!-- Painel de Posters da Categoria Selecionada -->
+                    <div class="bg-black/80 border-2 border-[var(--border-ornate)] p-4 rounded">
+                        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[var(--border-metallic)] pb-2 mb-4">
+                            <h4 id="posters-category-title" class="font-cinzel text-base font-bold text-[var(--accent-bright)]">POSTERS ⠀﹒ ⠀jogos ⠀⠀ ɞ</h4>
+                            <button onclick="addCustomPosterPrompt()" class="px-3 py-1 bg-[var(--accent-primary)] border border-[var(--border-metallic)] text-white font-typewriter text-xs rounded hover:brightness-125">
+                                + Adicionar Poster
                             </button>
                         </div>
+
                         <div id="posters-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                            <!-- Preenchido via JS -->
+                            <!-- Posters renderizados via JS -->
                         </div>
                     </div>
                 </div>
 
                 <!-- ABA 3: DIARY & GUESTBOOK -->
                 <div id="portal-tab-diary" class="portal-tab-content hidden">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        
-                        <div class="bg-black/75 border border-[var(--border-metallic)] rounded-lg p-4">
-                            <h2 class="font-cinzel text-lg font-bold text-glow border-b border-[var(--border-ornate)] pb-2 mb-3">📜 DIÁRIO DA MEIA-NOITE</h2>
-
-                            <form onsubmit="addDiaryEntry(event)" class="mb-3 bg-black/80 p-2.5 rounded border border-[var(--border-ornate)] space-y-2">
-                                <input type="text" id="diary-mood-input" placeholder="Humor (ex: 🥀 Nostálgico)" required
-                                       class="w-full bg-zinc-950 border border-zinc-600 rounded px-2 py-1 text-xs font-typewriter text-white focus:outline-none">
-                                <textarea id="diary-text-input" rows="2" placeholder="Escreva seus pensamentos..." required
-                                          class="w-full bg-zinc-950 border border-zinc-600 rounded px-2 py-1 text-xs font-typewriter text-white focus:outline-none"></textarea>
-                                <button type="submit" class="btn-vkei w-full py-1 rounded font-retro text-base">✒️ SELAR PÁGINA</button>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Diário Pessoal (Apenas Dono) -->
+                        <div class="bg-black/80 border-2 border-[var(--border-ornate)] p-4 rounded space-y-3">
+                            <h3 class="font-cinzel text-base font-bold text-[var(--accent-bright)] border-b border-[var(--border-metallic)] pb-1.5">✿　　diário noturno  　𓏏　</h3>
+                            <form onsubmit="addDiaryEntry(event)" class="space-y-2">
+                                <input type="text" id="diary-mood-input" placeholder="Humor atual (ex: 🥀 Nostálgico)" class="w-full bg-zinc-950 border border-zinc-700 rounded px-2.5 py-1.5 font-typewriter text-xs text-white">
+                                <textarea id="diary-text-input" rows="2" placeholder="Escreva seus pensamentos (requer Modo Edição)..." class="w-full bg-zinc-950 border border-zinc-700 rounded px-2.5 py-1.5 font-typewriter text-xs text-white"></textarea>
+                                <button type="submit" class="w-full py-1.5 bg-[var(--accent-primary)] border border-[var(--border-metallic)] text-white font-typewriter text-xs font-bold rounded hover:brightness-125">
+                                    Selar Página no Diário
+                                </button>
                             </form>
-
                             <div id="diary-entries-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1 font-typewriter text-xs"></div>
                         </div>
 
-                        <div class="bg-black/75 border border-[var(--border-metallic)] rounded-lg p-4">
-                            <h2 class="font-cinzel text-lg font-bold text-glow border-b border-[var(--border-ornate)] pb-2 mb-3">🦇 LIVRO DE VISITAS</h2>
-
-                            <form onsubmit="addGuestbookMessage(event)" class="mb-3 bg-black/80 p-2.5 rounded border border-[var(--border-ornate)] space-y-2">
+                        <!-- Livro de Visitas (Visitantes podem assinar) -->
+                        <div class="bg-black/80 border-2 border-[var(--border-ornate)] p-4 rounded space-y-3">
+                            <h3 class="font-cinzel text-base font-bold text-[var(--accent-bright)] border-b border-[var(--border-metallic)] pb-1.5">✿　　guestbook / visitas  　𓏏　</h3>
+                            <form onsubmit="addGuestbookMessage(event)" class="space-y-2">
                                 <div class="flex gap-2">
-                                    <input type="text" id="guest-name" placeholder="Seu codinome..." required
-                                           class="w-2/3 bg-zinc-950 border border-zinc-600 rounded px-2 py-1 text-xs font-typewriter text-white focus:outline-none">
-                                    <select id="guest-icon" class="w-1/3 bg-zinc-950 border border-zinc-600 rounded px-1 py-1 text-xs text-white">
-                                        <option value="🥀">🥀 Rosa</option>
-                                        <option value="🦇">🦇 Morcego</option>
-                                        <option value="✝">✝ Cruz</option>
+                                    <input type="text" id="guest-name" placeholder="Seu apelido..." required class="flex-1 bg-zinc-950 border border-zinc-700 rounded px-2.5 py-1.5 font-typewriter text-xs text-white">
+                                    <select id="guest-icon" class="bg-zinc-950 border border-zinc-700 rounded px-2 py-1.5 text-xs text-white">
+                                        <option value="🪽">🪽</option>
+                                        <option value="🍷">🍷</option>
+                                        <option value="🦇">🦇</option>
+                                        <option value="🥢">🥢</option>
+                                        <option value="⚰️">⚰️</option>
                                     </select>
                                 </div>
-                                <textarea id="guest-msg" rows="2" placeholder="Deixe uma assinatura..." required
-                                          class="w-full bg-zinc-950 border border-zinc-600 rounded px-2 py-1 text-xs font-typewriter text-white focus:outline-none"></textarea>
-                                <button type="submit" class="btn-vkei w-full py-1 rounded font-retro text-base">💌 ASSINAR LIVRO</button>
+                                <textarea id="guest-msg" rows="2" placeholder="Deixe uma mensagem no santuário..." required class="w-full bg-zinc-950 border border-zinc-700 rounded px-2.5 py-1.5 font-typewriter text-xs text-white"></textarea>
+                                <button type="submit" class="w-full py-1.5 bg-zinc-900 border border-[var(--accent-bright)] text-[var(--accent-bright)] hover:bg-[var(--accent-primary)] hover:text-white font-typewriter text-xs font-bold rounded transition-colors">
+                                    Assinar Livro de Visitas
+                                </button>
                             </form>
-
-                            <div id="guestbook-list" class="space-y-2 max-h-64 overflow-y-auto pr-1 font-typewriter text-xs"></div>
+                            <div id="guestbook-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1 font-typewriter text-xs"></div>
                         </div>
-
                     </div>
                 </div>
 
-                <!-- ABA 4: OTHERS & SOCIALS -->
-                <div id="portal-tab-socials" class="portal-tab-content hidden space-y-5">
-                    <div class="text-center max-w-xl mx-auto space-y-2">
-                        <h2 class="font-cinzel text-xl font-bold text-glow">⛓️ ONDE ME ENCONTRAR NAS SOMBRAS ⛓️</h2>
-                        <p id="socials-intro" class="font-typewriter text-xs text-[var(--text-muted)]">
-                            Meus portais sociais, playlists e arquivos pessoais espalhados pela internet.
-                        </p>
-                    </div>
+                <!-- ABA 4: LINKS & OTHERS -->
+                <div id="portal-tab-socials" class="portal-tab-content hidden space-y-4">
+                    <div class="bg-black/80 border-2 border-[var(--border-ornate)] p-5 rounded text-center space-y-4">
+                        <h3 class="font-cinzel text-lg text-[var(--accent-bright)] font-bold">✿　　redes sociais  　𓏏　</h3>
+                        <p id="socials-intro" class="font-typewriter text-xs text-[var(--text-muted)]">Conecte-se comigo através dos portais abaixo</p>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 font-typewriter text-xs sm:text-sm">
-                        <div class="y2k-stamp p-3 rounded flex items-center gap-3">
-                            <span class="text-2xl text-emerald-400"><i class="fa-brands fa-spotify"></i></span>
-                            <div class="overflow-hidden">
-                                <div class="font-retro text-base text-[var(--accent-bright)]">SPOTIFY</div>
-                                <div id="social-spotify" class="truncate text-white">@nocturne.velvet</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl mx-auto font-typewriter text-xs">
+                            <div class="bg-zinc-950 border border-[var(--border-metallic)] p-3 rounded hover:border-[var(--accent-bright)] transition-all">
+                                <i class="fa-brands fa-spotify text-xl text-green-500 mb-1"></i>
+                                <p class="font-bold text-white">Spotify</p>
+                                <p id="social-spotify" class="text-[var(--text-muted)]">@nocturne_vkei</p>
                             </div>
-                        </div>
-
-                        <div class="y2k-stamp p-3 rounded flex items-center gap-3">
-                            <span class="text-2xl text-pink-400"><i class="fa-brands fa-instagram"></i></span>
-                            <div class="overflow-hidden">
-                                <div class="font-retro text-base text-[var(--accent-bright)]">INSTAGRAM</div>
-                                <div id="social-insta" class="truncate text-white">@raven.vkei</div>
+                            <div class="bg-zinc-950 border border-[var(--border-metallic)] p-3 rounded hover:border-[var(--accent-bright)] transition-all">
+                                <i class="fa-brands fa-instagram text-xl text-pink-500 mb-1"></i>
+                                <p class="font-bold text-white">Instagram</p>
+                                <p id="social-insta" class="text-[var(--text-muted)]">@lord.nocturne</p>
                             </div>
-                        </div>
-
-                        <div class="y2k-stamp p-3 rounded flex items-center gap-3">
-                            <span class="text-2xl text-indigo-400"><i class="fa-brands fa-discord"></i></span>
-                            <div class="overflow-hidden">
-                                <div class="font-retro text-base text-[var(--accent-bright)]">DISCORD</div>
-                                <div id="social-discord" class="truncate text-white">nocturne#0666</div>
+                            <div class="bg-zinc-950 border border-[var(--border-metallic)] p-3 rounded hover:border-[var(--accent-bright)] transition-all">
+                                <i class="fa-brands fa-discord text-xl text-indigo-400 mb-1"></i>
+                                <p class="font-bold text-white">Pinterst</p>
+                                <p id="social-discord" class="text-[var(--text-muted)]">nocturne#0666</p>
                             </div>
                         </div>
                     </div>
@@ -405,55 +424,62 @@
 
             </div>
 
-            <!-- RODAPÉ -->
-            <footer class="bg-black/95 border-t-2 border-[var(--border-metallic)] px-4 py-3 flex flex-wrap items-center justify-between gap-3 font-retro text-sm sm:text-base">
+            <!-- Borda de Renda Inferior -->
+            <div class="lace-divider"></div>
+
+            <!-- Rodapé Estilo Hub Retrô -->
+            <footer class="bg-black px-4 py-3 border-t border-zinc-800 flex flex-col sm:flex-row justify-between items-center gap-2 font-typewriter text-xs text-zinc-400">
+                <div id="footer-made-by">made with owivan • 2026</div>
                 <div class="flex items-center gap-2">
-                    <span class="text-[var(--text-muted)]">VISITANTES:</span>
-                    <span id="visitor-counter" class="bg-zinc-950 border border-[var(--border-ornate)] px-2 py-0.5 text-[var(--accent-bright)] font-bold tracking-widest">006669</span>
-                </div>
-
-                <div class="text-center text-[var(--text-main)]">
-                    ✝ <span id="footer-made-by">made by Nocturne Velvet • 1999-2026</span> 🥀
-                </div>
-
-                <div class="y2k-stamp px-2.5 py-0.5 text-xs">
-                    ◄ VISUAL KEI WEBRING ►
+                    <span>VISITANTES:</span>
+                    <span id="visitor-counter" class="bg-zinc-900 border border-zinc-700 px-2 py-0.5 text-[var(--accent-bright)] font-bold tracking-widest">006670</span>
                 </div>
             </footer>
-
         </div>
     </main>
 
-    <div class="lace-border-bottom mt-6"></div>
-
-    <!-- Modais -->
-    <div id="avatar-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="vkei-box rounded-xl max-w-md w-full p-6 space-y-4">
-            <h3 id="image-modal-title" class="font-cinzel text-xl font-bold text-glow text-center">✝ ALTERAR IMAGEM ✝</h3>
-            <input type="url" id="avatar-url-input" placeholder="https://exemplo.com/imagem.jpg" 
-                   class="w-full bg-zinc-950 border-2 border-[var(--border-metallic)] rounded px-3 py-2 text-sm font-typewriter text-white focus:outline-none">
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeAvatarModal()" class="px-4 py-1.5 rounded bg-zinc-800 border border-zinc-600 font-retro text-base">CANCELAR</button>
-                <button onclick="saveAvatarUrl()" class="btn-vkei px-4 py-1.5 rounded font-retro text-base">SALVAR</button>
+    <!-- MODAL 1: Alterar Avatar / Capa -->
+    <div id="avatar-modal" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-zinc-950 border-2 border-[var(--border-metallic)] p-5 rounded max-w-md w-full space-y-4">
+            <h3 id="image-modal-title" class="font-cinzel text-base font-bold text-[var(--accent-bright)] text-center">ALTERAR IMAGEM    ✦</h3>
+            <input type="url" id="avatar-url-input" placeholder="Cole a URL direta da imagem (.jpg, .png, .gif)..." class="w-full bg-black border border-zinc-700 rounded px-3 py-2 font-typewriter text-xs text-white">
+            <div class="flex justify-end gap-2 font-typewriter text-xs">
+                <button onclick="closeAvatarModal()" class="px-3 py-1.5 bg-zinc-800 rounded text-zinc-300">Cancelar</button>
+                <button onclick="saveAvatarUrl()" class="px-3 py-1.5 bg-[var(--accent-primary)] text-white font-bold rounded">Salvar</button>
             </div>
         </div>
     </div>
 
-    <div id="poster-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="vkei-box rounded-xl max-w-md w-full p-6 space-y-4">
-            <h3 class="font-cinzel text-xl font-bold text-glow text-center">✝ ADICIONAR POSTER ✝</h3>
-            <input type="text" id="new-poster-title" placeholder="Nome da obra..." 
-                   class="w-full bg-zinc-950 border-2 border-[var(--border-metallic)] rounded px-3 py-2 text-sm font-typewriter text-white focus:outline-none">
-            <input type="url" id="new-poster-url" placeholder="https://exemplo.com/poster.jpg" 
-                   class="w-full bg-zinc-950 border-2 border-[var(--border-metallic)] rounded px-3 py-2 text-sm font-typewriter text-white focus:outline-none">
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closePosterModal()" class="px-4 py-1.5 rounded bg-zinc-800 border border-zinc-600 font-retro text-base">CANCELAR</button>
-                <button onclick="saveNewPoster()" class="btn-vkei px-4 py-1.5 rounded font-retro text-base">SALVAR</button>
+    <!-- MODAL 2: Adicionar Novo Poster -->
+    <div id="poster-modal" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-zinc-950 border-2 border-[var(--border-metallic)] p-5 rounded max-w-md w-full space-y-4">
+            <h3 class="font-cinzel text-base font-bold text-[var(--accent-bright)] text-center">    ⸝⸝   ADICIONAR POSTER</h3>
+            <input type="text" id="new-poster-title" placeholder="Título (ex: Malice Mizer, Nana...)" class="w-full bg-black border border-zinc-700 rounded px-3 py-2 font-typewriter text-xs text-white">
+            <input type="url" id="new-poster-url" placeholder="URL da imagem do poster..." class="w-full bg-black border border-zinc-700 rounded px-3 py-2 font-typewriter text-xs text-white">
+            <div class="flex justify-end gap-2 font-typewriter text-xs">
+                <button onclick="closePosterModal()" class="px-3 py-1.5 bg-zinc-800 rounded text-zinc-300">Cancelar</button>
+                <button onclick="saveNewPoster()" class="px-3 py-1.5 bg-[var(--accent-primary)] text-white font-bold rounded">Adicionar</button>
             </div>
         </div>
     </div>
 
-    <!-- Script Principal -->
+    <!-- MODAL 3: Gerenciador das 5 Músicas MP3 (Protegido por Senha do Dono) -->
+    <div id="mp3-modal" class="fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-zinc-950 border-2 border-[var(--border-metallic)] p-5 rounded max-w-lg w-full space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-zinc-800 pb-2">
+                <h3 class="font-cinzel text-base font-bold text-[var(--accent-bright)]">🎵 PLAYLIST MP3 DO DONO (MÁX. 5)</h3>
+                <button onclick="addMp3Slot()" class="px-2 py-1 bg-zinc-900 border border-[var(--accent-bright)] text-[var(--accent-bright)] font-typewriter text-xs rounded">+ Slot</button>
+            </div>
+            <p class="font-typewriter text-[11px] text-zinc-400">Cole o link direto de até 5 arquivos .mp3 (ou deixe vazio para usar o sintetizador gótico padrão).</p>
+            <div id="mp3-slots-container" class="space-y-3 font-typewriter"></div>
+            <div class="flex justify-end gap-2 font-typewriter text-xs pt-2 border-t border-zinc-800">
+                <button onclick="closeMp3Modal()" class="px-3 py-1.5 bg-zinc-800 rounded text-zinc-300">Cancelar</button>
+                <button onclick="saveMp3Playlist()" class="px-3 py-1.5 bg-[var(--accent-primary)] text-white font-bold rounded">Salvar Playlist</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Externo -->
     <script src="script.js"></script>
 </body>
 </html>
